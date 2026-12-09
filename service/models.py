@@ -172,7 +172,7 @@ class Pet(object):
             host=hostname,
             port=port,
             password=password,
-            charset="utf-8",
+            encoding="utf-8",
             decode_responses=True,
         )
 
