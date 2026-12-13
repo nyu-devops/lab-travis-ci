@@ -7,7 +7,7 @@ gunicorn==23.0.0
 
 # Test-Driven Development
 pytest>=9.0.3
-pytest-pspec>=0.0.4
+pytest-spec>=6.1.0
 pytest-cov>=7.1.0
 factory-boy>=3.3.3
 
