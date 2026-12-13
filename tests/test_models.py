@@ -23,7 +23,7 @@ import os
 import json
 import unittest
 from unittest.mock import patch
-from redis import Redis, ConnectionError
+from redis import Redis, ConnectionError as RedisConnectionError
 from service.models import Pet, DataValidationError
 
 REDIS_HOST = os.getenv("REDIS_HOST", "127.0.0.1")
@@ -39,6 +39,7 @@ VCAP_SERVICES = {
 ######################################################################
 #  T E S T   C A S E S
 ######################################################################
+# pylint: disable=too-many-public-methods
 class TestPets(unittest.TestCase):
     """Test Cases for Pet Model"""
 
@@ -210,7 +211,7 @@ class TestPets(unittest.TestCase):
     def test_passing_bad_connection(self):
         """Pass in a bad Redis connection"""
         self.assertRaises(
-            ConnectionError, Pet.init_db, Redis(host="127.0.0.1", port=6300)
+            RedisConnectionError, Pet.init_db, Redis(host="127.0.0.1", port=6300)
         )
         self.assertIsNone(Pet.redis)
         # Reestablish good connection
@@ -225,8 +226,8 @@ class TestPets(unittest.TestCase):
     def test_redis_connection_error(self):
         """Test a Bad Redis connection"""
         with patch("redis.Redis.ping") as ping_error_mock:
-            ping_error_mock.side_effect = ConnectionError()
-            self.assertRaises(ConnectionError, Pet.init_db)
+            ping_error_mock.side_effect = RedisConnectionError()
+            self.assertRaises(RedisConnectionError, Pet.init_db)
             self.assertIsNone(Pet.redis)
         Pet.init_db()
 
