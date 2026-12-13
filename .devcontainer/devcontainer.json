@@ -4,20 +4,134 @@
 	"service": "app",
 	"workspaceFolder": "/app",
 	"remoteUser": "devops",
-	"extensions": [
-		"VisualVisualStudioExptTeam.vscodeintellicodeStudio",
-		"ms-python.python",
-		"ms-python.vscode-pylance",
-    	"wholroyd.jinja",
-		"cstrap.flask-snippets",
-		"yzhang.markdown-all-in-one",
-		"DavidAnson.vscode-markdownlint",
-		"bierner.github-markdown-preview",        
-		"donjayamanne.githistory",
-		"redhat.vscode-yaml",
-		"bbenoist.vagrant",
-		"sonarsource.sonarlint-vscode"
-	],
-	"forwardPorts": [5000],
+	"customizations": {
+		"vscode": {
+			"settings": {
+				"cSpell.words": [
+					"pytest",
+					"onupdate",
+					"testdb",
+					"petstore"
+				],				
+				"[python]": {
+					"editor.defaultFormatter": "ms-python.black-formatter",
+					"editor.formatOnSave": true
+				},
+				"markdown-preview-github-styles.colorTheme": "light",
+				"makefile.extensionOutputFolder": "/tmp",
+				"python.testing.unittestEnabled": false,
+				"python.testing.pytestEnabled": true,			
+				"python.testing.pytestArgs": [
+					"tests"
+				],
+				"files.exclude": {
+					"**/.git": true,
+					"**/.DS_Store": true,
+					"**/*.pyc": true,
+					"**/__pycache__": true,
+					"**/.pytest_cache": true
+				}
+			},
+			"extensions": [
+				"ms-python.python",
+				"ms-python.vscode-pylance",
+				"ms-python.pylint",
+				"ms-python.flake8",
+				"ms-python.black-formatter",
+				"njpwerner.autodocstring",
+				"wholroyd.jinja",
+				"ms-vscode.makefile-tools",
+				"yzhang.markdown-all-in-one",
+				"davidanson.vscode-markdownlint",
+				"bierner.github-markdown-preview",
+				"hnw.vscode-auto-open-markdown-preview",
+				"bierner.markdown-preview-github-styles",
+				"tamasfe.even-better-toml",
+				"donjayamanne.githistory",
+				"GitHub.vscode-pull-request-github",
+				"hbenl.vscode-test-explorer",
+				"LittleFoxTeam.vscode-python-test-adapter",
+				"redhat.vscode-yaml",
+				"unjinjang.rest-api-client",
+				"ms-azuretools.vscode-docker",
+				"github.vscode-github-actions",
+				"streetsidesoftware.code-spell-checker",				
+				"bbenoist.vagrant",
+				"sonarsource.sonarlint-vscode"
+			]
+		}
+	},	
+	"forwardPorts": [8000],
 	//"postCreateCommand": "sudo pip install -U pip wheel && sudo pip install -r requirements.txt"
+}
+
+// spell: disable
+{
+	"name": "Lab TDD",
+	"dockerComposeFile": "docker-compose.yml",
+	"service": "app",
+	"workspaceFolder": "/app",
+	"remoteUser": "vscode",
+	"customizations": {
+		"vscode": {
+			"settings": {
+				"cSpell.words": [
+					"sqlalchemy",
+					"psycopg",
+					"pytest",
+					"pipenv",
+					"onupdate",
+					"testdb",
+					"petstore"
+				],				
+				"[python]": {
+					"editor.defaultFormatter": "ms-python.black-formatter",
+					"editor.formatOnSave": true
+				},
+				"markdown-preview-github-styles.colorTheme": "light",
+				"makefile.extensionOutputFolder": "/tmp",
+				"python.testing.unittestEnabled": false,
+				"python.testing.pytestEnabled": true,			
+				"python.testing.pytestArgs": [
+					"tests"
+				],
+				"files.exclude": {
+					"**/.git": true,
+					"**/.DS_Store": true,
+					"**/*.pyc": true,
+					"**/__pycache__": true,
+					"**/.pytest_cache": true
+				}
+			},
+			"extensions": [
+				"ms-python.python",
+				"ms-python.vscode-pylance",
+				"ms-python.pylint",
+				"ms-python.flake8",
+				"ms-python.black-formatter",
+				"njpwerner.autodocstring",
+				"wholroyd.jinja",
+				"ms-vscode.makefile-tools",
+				"yzhang.markdown-all-in-one",
+				"davidanson.vscode-markdownlint",
+				"bierner.github-markdown-preview",
+				"hnw.vscode-auto-open-markdown-preview",
+				"bierner.markdown-preview-github-styles",
+				"tamasfe.even-better-toml",
+				"donjayamanne.githistory",
+				"GitHub.vscode-pull-request-github",
+				"hbenl.vscode-test-explorer",
+				"LittleFoxTeam.vscode-python-test-adapter",
+				"redhat.vscode-yaml",
+				"unjinjang.rest-api-client",
+				"ms-azuretools.vscode-docker",
+				"github.vscode-github-actions",
+				"streetsidesoftware.code-spell-checker",				
+				"bbenoist.vagrant"
+			]
+		}
+	},
+	// Setup the lab environment after container is created
+	"forwardPorts": [8000]
+	// "postCreateCommand": ""
 }

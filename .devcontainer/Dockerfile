@@ -1,25 +1,26 @@
 # Image for a Python 3 development environment
+# cspell: disable
 FROM python:3.12-slim
 
-# Add any tools that are needed beyond Python 3.12
+# Add any tools that are needed beyond Python 3.12 like JRE 21 for SonarLint
 RUN apt-get update && \
-    apt-get install -y sudo git zip tree curl wget jq && \
+    apt-get install -y sudo git make zip tree curl wget jq openjdk-21-jre-headless && \
     apt-get autoremove -y && \
     apt-get clean -y
 
-# Add Java JRE-8 for SonarLint
-RUN mkdir -p /usr/lib/jvm && \
-    wget -qO - https://github.com/AdoptOpenJDK/openjdk8-binaries/releases/download/jdk8u252-b09_openj9-0.20.0/OpenJDK8U-jre_x64_linux_openj9_8u252b09_openj9-0.20.0.tar.gz | tar xzvf - -C /usr/lib/jvm && \
-    export JAVA_HOME=/usr/lib/jvm/jdk8u252-b09-jre && \
-    ln -s $JAVA_HOME/bin/java /usr/bin/java
-ENV JAVA_HOME=/usr/lib/jvm/jdk8u252-b09-jre
+# Set JAVA_HOME based on architecture
+ARG TARGETARCH
+ENV JAVA_HOME=/usr/lib/jvm/java-21-openjdk-${TARGETARCH}
 
 # Set up the Python development environment
 WORKDIR /app
 COPY requirements.txt .
 RUN python -m pip install -U pip wheel && \
     pip install -r requirements.txt
-EXPOSE 5000
+
+# Use port 8000 because the default 5000 is not available on MacOS
+ENV PORT=8000
+EXPOSE $PORT
 
 # Create a user for development
 ARG USERNAME=devops
