@@ -27,24 +27,22 @@ import os
 import json
 import logging
 from redis import StrictRedis
-from redis.exceptions import ConnectionError
+from redis.exceptions import ConnectionError as RedisConnectionError
 
 
 class DataValidationError(Exception):
     """Custom Exception with data validation fails"""
 
-    pass
 
-
-class Pet(object):
+class Pet:
     """Pet interface to database"""
 
     logger = logging.getLogger(__name__)
     redis = None
 
-    def __init__(self, id=0, name=None, category=None, available=True):
+    def __init__(self, pet_id=0, name=None, category=None, available=True):
         """Constructor"""
-        self.id = int(id)
+        self.id = int(pet_id)
         self.name = name
         self.category = category
         self.available = available
@@ -77,11 +75,13 @@ class Pet(object):
             self.category = data["category"]
             self.available = data["available"]
         except KeyError as error:
-            raise DataValidationError("Invalid pet: missing " + error.args[0])
+            raise DataValidationError(
+                "Invalid pet: missing " + error.args[0]
+            ) from error
         except TypeError as error:
             raise DataValidationError(
                 "Invalid pet: body of request contained bad or no data"
-            )
+            ) from error
         return self
 
     ######################################################################
@@ -172,14 +172,14 @@ class Pet(object):
             host=hostname,
             port=port,
             password=password,
-            charset="utf-8",
+            encoding="utf-8",
             decode_responses=True,
         )
 
         try:
             cls.redis.ping()
             cls.logger.info("Connection established")
-        except ConnectionError:
+        except RedisConnectionError:
             cls.logger.warning("Connection Error from: %s:%s", hostname, port)
             cls.redis = None
         return cls.redis
@@ -205,10 +205,10 @@ class Pet(object):
             try:
                 cls.redis.ping()
                 cls.logger.info("Connection established")
-            except ConnectionError:
+            except RedisConnectionError as exc:
                 cls.logger.error("Client Connection Error!")
                 cls.redis = None
-                raise ConnectionError("Could not connect to the Redis Service")
+                raise RedisConnectionError("Could not connect to the Redis Service") from exc
             return
 
         # Get the credentials from the IBM Cloud environment
@@ -225,10 +225,10 @@ class Pet(object):
             cls.connect_to_redis(creds["hostname"], creds["port"], creds["password"])
         else:
             cls.logger.info("VCAP_SERVICES not found, checking REDIS_HOST for Redis")
-            REDIS_HOST = os.getenv("REDIS_HOST", "127.0.0.1")
-            REDIS_PORT = int(os.getenv("REDIS_PORT", "6379"))
-            cls.connect_to_redis(REDIS_HOST, REDIS_PORT, None)
+            redis_host = os.getenv("REDIS_HOST", "127.0.0.1")
+            redis_port = int(os.getenv("REDIS_PORT", "6379"))
+            cls.connect_to_redis(redis_host, redis_port, None)
         if not Pet.redis:
             # if you end up here, redis instance is down.
             cls.logger.fatal("*** FATAL ERROR: Could not connect to the Redis Service")
-            raise ConnectionError("Could not connect to the Redis Service")
+            raise RedisConnectionError("Could not connect to the Redis Service")

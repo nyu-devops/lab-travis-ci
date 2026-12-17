@@ -31,13 +31,20 @@ import os
 import sys
 import logging
 from functools import wraps
-from flask import Flask, jsonify, request, url_for, make_response, abort
-from service.models import Pet, DataValidationError
+from flask import (
+    jsonify,
+    request,
+    url_for,
+    make_response,
+    abort,
+    send_from_directory,
+)
+from service.models import Pet
 from service import app, status  # HTTP Status Codes
 
 # Pull options from environment
 DEBUG = os.getenv("DEBUG", "False") == "True"
-PORT = os.getenv("PORT", "5000")
+PORT = os.getenv("PORT", "8000")
 
 
 ######################################################################
@@ -66,7 +73,7 @@ def requires_content_type(*content_types):
             )
             abort(
                 status.HTTP_415_UNSUPPORTED_MEDIA_TYPE,
-                "Content-Type must be {}".format(content_types),
+                f"Content-Type must be {content_types}",
             )
 
         return wrapper
@@ -81,7 +88,7 @@ def requires_content_type(*content_types):
 def index():
     """Send back the home page"""
     app.logger.info("Request for home page")
-    return app.send_static_file("index.html")
+    return send_from_directory(app.static_folder, "index.html")
 
 
 ######################################################################
@@ -122,7 +129,7 @@ def get_pets(pet_id):
     pet = Pet.find(pet_id)
     if not pet:
         abort(
-            status.HTTP_404_NOT_FOUND, "Pet with id '{}' was not found.".format(pet_id)
+            status.HTTP_404_NOT_FOUND, f"Pet with id '{pet_id}' was not found.",
         )
     return make_response(jsonify(pet.serialize()), status.HTTP_200_OK)
 
@@ -178,7 +185,7 @@ def update_pets(pet_id):
     pet = Pet.find(pet_id)
     if not pet:
         abort(
-            status.HTTP_404_NOT_FOUND, "Pet with id '{}' was not found.".format(pet_id)
+            status.HTTP_404_NOT_FOUND, f"Pet with id '{pet_id}' was not found.",
         )
     pet.deserialize(request.get_json())
     pet.id = pet_id
@@ -213,12 +220,12 @@ def purchase_pets(pet_id):
     pet = Pet.find(pet_id)
     if not pet:
         abort(
-            status.HTTP_404_NOT_FOUND, "Pet with id '{}' was not found.".format(pet_id)
+            status.HTTP_404_NOT_FOUND, f"Pet with id '{pet_id}' was not found.",
         )
     if not pet.available:
         abort(
             status.HTTP_400_BAD_REQUEST,
-            "Pet with id '{}' is not available.".format(pet_id),
+            f"Pet with id '{pet_id}' is not available.",
         )
     pet.available = False
     pet.save()
@@ -230,10 +237,22 @@ def purchase_pets(pet_id):
 ######################################################################
 
 
-@app.before_first_request
+# Flask 3.0 removed @app.before_first_request; use a one-time flag instead
+DB_INITIALIZED = False
+
+
 def init_db(redis=None):
-    """Initlaize the model"""
-    Pet.init_db(redis)
+    """Initialize the database (can be called manually for setup)"""
+    global DB_INITIALIZED
+    if not DB_INITIALIZED:
+        DB_INITIALIZED = True
+        Pet.init_db(redis)
+
+
+@app.before_request
+def init_db_on_first_request():
+    """Initialize the database on the first request only"""
+    init_db()
 
 
 # load sample data
@@ -255,7 +274,7 @@ def data_reset():
 #     app.logger.error('Invalid Content-Type: %s', request.headers['Content-Type'])
 #     abort(status.HTTP_415_UNSUPPORTED_MEDIA_TYPE, 'Content-Type must be {}'.format(content_type))
 
-# @app.before_first_request
+
 def initialize_logging(log_level=logging.INFO):
     """Initialized the default logging to STDOUT"""
     if not app.debug:

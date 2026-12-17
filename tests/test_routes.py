@@ -18,9 +18,10 @@ Pet API Service Test Suite
 Test cases can be run with the following:
 nosetests -v --with-spec --spec-color
 """
+
 import unittest
 import logging
-from service import app, status # HTTP Status Codes
+from service import app, status  # HTTP Status Codes
 from service.routes import initialize_logging, init_db, data_reset, data_load
 
 

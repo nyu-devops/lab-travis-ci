@@ -9,7 +9,7 @@ Vagrant.configure(2) do |config|
   config.vm.box = "bento/ubuntu-21.04"
   config.vm.hostname = "ubuntu"
 
-  config.vm.network "forwarded_port", guest: 5000, host: 8080, host_ip: "127.0.0.1"
+  config.vm.network "forwarded_port", guest: 8000, host: 8080, host_ip: "127.0.0.1"
   config.vm.network "private_network", ip: "192.168.33.10"
 
   # Windows users need to change the permissions explicitly so that Windows doesn't
